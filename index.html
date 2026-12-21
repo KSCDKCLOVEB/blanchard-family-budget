@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blanchard Family Budget</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f5f4;margin:0;color:#173c35}
+header{background:#145c50;color:white;padding:20px;text-align:center}
+main{max-width:600px;margin:auto;padding:15px}
+section{background:white;padding:18px;margin:12px 0;border-radius:12px}
+button{background:#147d68;color:white;border:0;padding:12px;border-radius:8px;margin:4px;cursor:pointer}
+input,select{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #aaa;border-radius:7px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ddd}
+small{color:#666}
+</style>
+</head>
+<body>
+<header>
+<h2>🏠 Blanchard Family Budget</h2>
+<p>Our Family Money</p>
+</header>
+<main>
+<section>
+<h3>Monthly Overview</h3>
+<p>Income: <strong id="incomeTotal">$0.00</strong></p>
+<p>Planned Budget: <strong id="planned">$0.00</strong></p>
+<p>Expenses: <strong id="spent">$0.00</strong></p>
+<p>Unassigned Income: <strong id="remaining">$0.00</strong></p>
+<small>Unassigned income is not your bank balance.</small>
+</section>
+<section>
+<h3>Add Income</h3>
+<input id="incomeName" placeholder="Income source">
+<input id="incomeAmount" type="number" min="0" step="0.01" placeholder="Monthly amount">
+<button onclick="add('income')">Add Income</button>
+</section>
+<section>
+<h3>Add Bill or Budget Category</h3>
+<input id="billName" placeholder="Category or bill name">
+<input id="billAmount" type="number" min="0" step="0.01" placeholder="Monthly budget amount">
+<button onclick="add('bills')">Add Category</button>
+</section>
+<section>
+<h3>Add Expense</h3>
+<input id="expenseName" placeholder="What did you buy?">
+<input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Amount spent">
+<button onclick="add('expenses')">Add Expense</button>
+</section>
+<section>
+<h3>Income</h3><div id="incomeList"></div>
+<h3>Bills and Categories</h3><div id="billsList"></div>
+<h3>Expenses</h3><div id="expensesList"></div>
+</section>
+<section>
+<h3>Budget Backup</h3>
+<button onclick="backup()">Export Backup</button>
+<p><small>Saved only in this browser. No bank connection or phone syncing yet. Avoid entering passwords or account numbers.</small></p>
+</section>
+</main>
+<script>
+const key="blanchard-family-budget";
+let data;
+try {
+ data=JSON.parse(localStorage.getItem(key))||
+ {income:[],bills:[],expenses:[]};
+} catch {
+ data={income:[],bills:[],expenses:[]};
+}
+const money=n=>Number(n).toLocaleString("en-US",
+ {style:"currency",currency:"USD"});
+function save(){
+ localStorage.setItem(key,JSON.stringify(data));
+ render();
+}
+function add(type){
+ const prefix={income:"income",bills:"bill",expenses:"expense"}[type];
+ const name=document.getElementById(prefix+"Name");
+ const amount=document.getElementById(prefix+"Amount");
+ const value=Number(amount.value);
+ if(!name.value.trim()||!amount.value||
+ !Number.isFinite(value)||value<=0){
+  alert("Enter a name and positive amount.");
+  return;
+ }
+ data[type].push({name:name.value.trim(),amount:value});
+ name.value="";
+ amount.value="";
+ save();
+}
+function remove(type,index){
+ if(confirm("Delete this item?")){
+  data[type].splice(index,1);
+  save();
+ }
+}
+function render(){
+ const totals={};
+ for(const type of ["income","bills","expenses"]){
+  totals[type]=data[type].reduce((s,x)=>s+x.amount,0);
+  const list=document.getElementById(type+"List");
+  list.replaceChildren();
+  data[type].forEach((x,i)=>{
+   const row=document.createElement("div");
+   row.className="row";
+   const text=document.createElement("span");
+   text.textContent=x.name+" • "+money(x.amount);
+   const btn=document.createElement("button");
+   btn.textContent="Delete";
+   btn.onclick=()=>remove(type,i);
+   row.append(text,btn);
+   list.append(row);
+  });
+ }
+ document.getElementById("incomeTotal").textContent=money(totals.income);
+ document.getElementById("planned").textContent=money(totals.bills);
+ document.getElementById("spent").textContent=money(totals.expenses);
+ document.getElementById("remaining").textContent=
+ money(totals.income-totals.bills);
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],
+ {type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="family-budget-backup.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+render();
+</script>
+</body>
+</html>
