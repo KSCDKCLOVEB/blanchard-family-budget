@@ -2,133 +2,205 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blanchard Family Budget</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f1f5f4;margin:0;color:#173c35}
-header{background:#145c50;color:white;padding:20px;text-align:center}
-main{max-width:600px;margin:auto;padding:15px}
-section{background:white;padding:18px;margin:12px 0;border-radius:12px}
-button{background:#147d68;color:white;border:0;padding:12px;border-radius:8px;margin:4px;cursor:pointer}
-input,select{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #aaa;border-radius:7px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ddd}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f4;color:#173b35}
+header{background:#124c42;color:white;padding:20px;text-align:center}
+header h1{font-size:23px;margin:5px}
+main{padding:12px;max-width:650px;margin:auto}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+button{background:#16745f;color:white;border:0;border-radius:9px;padding:11px;margin:3px;cursor:pointer}
+nav button{white-space:nowrap}
+section{background:white;border-radius:13px;padding:17px;margin:12px 0}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:10px 0}
+.row span{overflow-wrap:anywhere;min-width:0}
+.row button{flex-shrink:0}
+.big{font-size:25px;font-weight:bold;color:#14745c}
 small{color:#666}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<h2>🏠 Blanchard Family Budget</h2>
-<p>Our Family Money</p>
+<h1>🏠 Blanchard Family Budget</h1>
+<p>Our Money • Our Future</p>
 </header>
 <main>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('income')">Income</button>
+<button onclick="show('bills')">Bills</button>
+<button onclick="show('spending')">Spending</button>
+<button onclick="show('debt')">Debt</button>
+<button onclick="show('savings')">Savings</button>
+</nav>
+<div id="home">
 <section>
-<h3>Monthly Overview</h3>
-<p>Income: <strong id="incomeTotal">$0.00</strong></p>
-<p>Planned Budget: <strong id="planned">$0.00</strong></p>
-<p>Expenses: <strong id="spent">$0.00</strong></p>
-<p>Unassigned Income: <strong id="remaining">$0.00</strong></p>
-<small>Unassigned income is not your bank balance.</small>
+<h2>Monthly Overview</h2>
+<p>Average Monthly Income</p>
+<div class="big" id="totalIncome">$0.00</div>
+<p>Planned Bills & Debt Payments</p>
+<div class="big" id="totalBills">$0.00</div>
+<p>Money Left to Allocate</p>
+<div class="big" id="remaining">$0.00</div>
+<small>Estimated monthly amounts, not your bank balance.</small>
 </section>
 <section>
-<h3>Add Income</h3>
-<input id="incomeName" placeholder="Income source">
-<input id="incomeAmount" type="number" min="0" step="0.01" placeholder="Monthly amount">
+<h3>Upcoming Bills</h3>
+<div id="upcoming"></div>
+</section>
+<section>
+<h3>Savings Progress</h3>
+<div id="savingsSummary"></div>
+</section>
+</div>
+<div id="income" class="hidden">
+<section>
+<h2>Income Sources</h2>
+<input id="incomeName" placeholder="Income name">
+<input id="incomeAmount" type="number" min="0" step="0.01" placeholder="Amount per payment">
+<select id="incomeFrequency">
+<option value="monthly">Monthly</option>
+<option value="weekly">Weekly</option>
+</select>
 <button onclick="add('income')">Add Income</button>
+<div id="incomeList"></div>
+</section>
+</div>
+<div id="bills" class="hidden">
+<section>
+<h2>Bills & Due Dates</h2>
+<input id="billsName" placeholder="Bill name">
+<input id="billsAmount" type="number" min="0" step="0.01" placeholder="Monthly amount">
+<input id="billsDue" type="number" min="1" max="31" placeholder="Day due (1-31)">
+<button onclick="add('bills')">Add Bill</button>
+<div id="billsList"></div>
+</section>
+</div>
+<div id="spending" class="hidden">
+<section>
+<h2>Spending Categories</h2>
+<input id="spendingName" placeholder="Groceries, Gas, Shopping...">
+<input id="spendingAmount" type="number" min="0" step="0.01" placeholder="Monthly spending budget">
+<button onclick="add('spending')">Add Category</button>
+<div id="spendingList"></div>
 </section>
 <section>
-<h3>Add Bill or Budget Category</h3>
-<input id="billName" placeholder="Category or bill name">
-<input id="billAmount" type="number" min="0" step="0.01" placeholder="Monthly budget amount">
-<button onclick="add('bills')">Add Category</button>
+<h3>Record an Expense</h3>
+<input id="expenseName" placeholder="Expense description">
+<input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Amount">
+<select id="expenseCategory"></select>
+<button onclick="addExpense()">Save Expense</button>
+<div id="expenseList"></div>
 </section>
+</div>
+<div id="debt" class="hidden">
 <section>
-<h3>Add Expense</h3>
-<input id="expenseName" placeholder="What did you buy?">
-<input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Amount spent">
-<button onclick="add('expenses')">Add Expense</button>
+<h2>Credit Cards & Debt</h2>
+<input id="debtName" placeholder="Credit card or loan">
+<input id="debtAmount" type="number" min="0" step="0.01" placeholder="Current balance">
+<input id="debtMinimum" type="number" min="0" step="0.01" placeholder="Monthly minimum payment">
+<input id="debtApr" type="number" min="0" step="0.01" placeholder="Interest rate (APR %)">
+<button onclick="add('debt')">Add Debt</button>
+<div id="debtList"></div>
 </section>
+</div>
+<div id="savings" class="hidden">
 <section>
-<h3>Income</h3><div id="incomeList"></div>
-<h3>Bills and Categories</h3><div id="billsList"></div>
-<h3>Expenses</h3><div id="expensesList"></div>
+<h2>Savings Goals</h2>
+<input id="savingsName" placeholder="Emergency fund, Vacation...">
+<input id="savingsAmount" type="number" min="0" step="0.01" placeholder="Savings target">
+<input id="savingsSaved" type="number" min="0" step="0.01" placeholder="Amount already saved">
+<button onclick="add('savings')">Add Goal</button>
+<div id="savingsList"></div>
 </section>
+</div>
 <section>
-<h3>Budget Backup</h3>
+<h3>Backup</h3>
 <button onclick="backup()">Export Backup</button>
-<p><small>Saved only in this browser. No bank connection or phone syncing yet. Avoid entering passwords or account numbers.</small></p>
+<small><p>Data stays in this browser on this device. No bank connection or phone syncing yet. Do not enter account numbers or passwords.</p></small>
 </section>
 </main>
 <script>
-const key="blanchard-family-budget";
+const key="blanchard-budget-v2";
+const empty=()=>({income:[],bills:[],spending:[],debt:[],savings:[],expenses:[]});
 let data;
-try {
- data=JSON.parse(localStorage.getItem(key))||
- {income:[],bills:[],expenses:[]};
-} catch {
- data={income:[],bills:[],expenses:[]};
-}
-const money=n=>Number(n).toLocaleString("en-US",
- {style:"currency",currency:"USD"});
+try{
+data=JSON.parse(localStorage.getItem(key))||empty();
+}catch{data=empty()}
+for(const k of Object.keys(empty()))
+if(!Array.isArray(data[k]))data[k]=[];
+
+const el=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const total=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
 function save(){
- localStorage.setItem(key,JSON.stringify(data));
- render();
+try{localStorage.setItem(key,JSON.stringify(data))}
+catch{alert("Unable to save. Check browser storage.")}
+render();
+}
+function show(id){
+["home","income","bills","spending","debt","savings"].forEach(x=>el(x).classList.toggle("hidden",x!==id));
+}
+function number(id){
+const raw=el(id).value;
+const n=Number(raw);
+return raw.trim()!==""&&Number.isFinite(n)&&n>=0?n:null;
 }
 function add(type){
- const prefix={income:"income",bills:"bill",expenses:"expense"}[type];
- const name=document.getElementById(prefix+"Name");
- const amount=document.getElementById(prefix+"Amount");
- const value=Number(amount.value);
- if(!name.value.trim()||!amount.value||
- !Number.isFinite(value)||value<=0){
-  alert("Enter a name and positive amount.");
-  return;
- }
- data[type].push({name:name.value.trim(),amount:value});
- name.value="";
- amount.value="";
- save();
+const name=el(type+"Name").value.trim();
+const amount=number(type+"Amount");
+if(!name||amount===null){alert("Enter a name and valid amount.");return}
+const item={name,amount};
+if(type==="income")item.frequency=el("incomeFrequency").value;
+if(type==="bills"){
+item.due=number("billsDue");
+if(!Number.isInteger(item.due)||item.due<1||item.due>31){
+alert("Enter a due day from 1 to 31.");return
 }
-function remove(type,index){
- if(confirm("Delete this item?")){
-  data[type].splice(index,1);
-  save();
- }
+item.paid=false;
 }
-function render(){
- const totals={};
- for(const type of ["income","bills","expenses"]){
-  totals[type]=data[type].reduce((s,x)=>s+x.amount,0);
-  const list=document.getElementById(type+"List");
-  list.replaceChildren();
-  data[type].forEach((x,i)=>{
-   const row=document.createElement("div");
-   row.className="row";
-   const text=document.createElement("span");
-   text.textContent=x.name+" • "+money(x.amount);
-   const btn=document.createElement("button");
-   btn.textContent="Delete";
-   btn.onclick=()=>remove(type,i);
-   row.append(text,btn);
-   list.append(row);
-  });
- }
- document.getElementById("incomeTotal").textContent=money(totals.income);
- document.getElementById("planned").textContent=money(totals.bills);
- document.getElementById("spent").textContent=money(totals.expenses);
- document.getElementById("remaining").textContent=
- money(totals.income-totals.bills);
+if(type==="debt"){
+item.minimum=number("debtMinimum");
+item.apr=number("debtApr");
+if(item.minimum===null||item.apr===null){alert("Enter minimum and APR.");return}
 }
-function backup(){
- const blob=new Blob([JSON.stringify(data,null,2)],
- {type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="family-budget-backup.json";
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+if(type==="savings"){
+item.saved=number("savingsSaved");
+if(item.saved===null){alert("Enter amount saved.");return}
 }
-render();
-</script>
-</body>
-</html>
+data[type].push(item);
+save();
+el(type+"Name").value="";
+el(type+"Amount").value="";
+}
+function addExpense(){
+const name=el("expenseName").value.trim();
+const amount=number("expenseAmount");
+const category=el("expenseCategory").value;
+if(!name||amount===null||!category){
+alert("Enter an expense and choose a category.");return
+}
+data.expenses.push({name,amount,category,date:new Date().toISOString().slice(0,10)});
+el("expenseName").value="";
+el("expenseAmount").value="";
+save();
+}
+function remove(type,i){
+if(confirm("Delete this item?")){data[type].splice(i,1);save()}
+}
+function togglePaid(i){
+data.bills[i].paid=!data.bills[i].paid;
+save();
+}
+function list(type,id,describe){
+const box=el(id);
+box.replaceChildren();
+data[type].forEach((item,i)=>{
+const row=document.createElement("div");
+row.className="row";
+const text=document.createElement("span");
+text.textContent
