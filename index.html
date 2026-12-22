@@ -408,3 +408,38 @@ const blob=new Blob([JSON.stringify(data,null,2)],{
 type:"application/json"
 });
 const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="blanchard-budget-backup.json";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function restore(){
+const file=document.getElementById("restoreFile").files[0];
+
+if(!file){
+alert("Choose a backup file first.");
+return;
+}
+
+try{
+const restored=JSON.parse(await file.text());
+
+if(!types.every(type=>Array.isArray(restored[type]))){
+throw Error("Invalid backup");
+}
+
+if(confirm("Replace your current budget with this backup?")){
+data=restored;
+save();
+}
+}catch{
+alert("Unable to restore that backup.");
+}
+}
+
+render();
+</script>
+</body>
+</html>
