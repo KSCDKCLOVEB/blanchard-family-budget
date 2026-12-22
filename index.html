@@ -6,28 +6,29 @@
 <title>Blanchard Family Budget</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f4;color:#173b35}
+body{font-family:Arial,sans-serif;background:#f1f5f4;margin:0;color:#173c35}
 header{background:#124c42;color:white;padding:20px;text-align:center}
-header h1{font-size:23px;margin:5px}
-main{padding:12px;max-width:650px;margin:auto}
+main{max-width:700px;margin:auto;padding:12px}
 nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
-button{background:#16745f;color:white;border:0;border-radius:9px;padding:11px;margin:3px;cursor:pointer}
+button{background:#147d68;color:white;border:0;padding:11px;border-radius:8px;margin:3px;cursor:pointer}
 nav button{white-space:nowrap}
-section{background:white;border-radius:13px;padding:17px;margin:12px 0}
-input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:10px 0}
-.row span{overflow-wrap:anywhere;min-width:0}
+section{background:white;padding:16px;margin:12px 0;border-radius:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ddd}
+.row span{min-width:0;overflow-wrap:anywhere}
 .row button{flex-shrink:0}
-.big{font-size:25px;font-weight:bold;color:#14745c}
+.big{font-size:24px;font-weight:bold;color:#14745c}
 small{color:#666}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #bbb;border-radius:8px}
 .hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🏠 Blanchard Family Budget</h1>
+<h2>🏠 Blanchard Family Budget</h2>
 <p>Our Money • Our Future</p>
 </header>
+
 <main>
 <nav>
 <button onclick="show('home')">Home</button>
@@ -37,56 +38,47 @@ small{color:#666}
 <button onclick="show('debt')">Debt</button>
 <button onclick="show('savings')">Savings</button>
 </nav>
+
 <div id="home">
 <section>
-<h2>Monthly Overview</h2>
+<h3>Monthly Household Budget</h3>
 <p>Average Monthly Income</p>
-<div class="big" id="totalIncome">$0.00</div>
-<p>Planned Bills & Debt Payments</p>
-<div class="big" id="totalBills">$0.00</div>
-<p>Money Left to Allocate</p>
-<div class="big" id="remaining">$0.00</div>
-<small>Estimated monthly amounts, not your bank balance.</small>
+<div class="big" id="totalIncome"></div>
+<p>Monthly Bills</p>
+<div class="big" id="totalBills"></div>
+<p>Spending Budgets</p>
+<div class="big" id="totalSpending"></div>
+<p>Remaining to Allocate</p>
+<div class="big" id="remaining"></div>
+<small>Estimated amounts, not your actual bank balance.</small>
 </section>
 <section>
-<h3>Upcoming Bills</h3>
+<h3>Unpaid Bills</h3>
 <div id="upcoming"></div>
 </section>
-<section>
-<h3>Savings Progress</h3>
-<div id="savingsSummary"></div>
-</section>
 </div>
+
 <div id="income" class="hidden">
 <section>
-<h2>Income Sources</h2>
-<input id="incomeName" placeholder="Income name">
-<input id="incomeAmount" type="number" min="0" step="0.01" placeholder="Amount per payment">
-<select id="incomeFrequency">
-<option value="monthly">Monthly</option>
-<option value="weekly">Weekly</option>
-</select>
-<button onclick="add('income')">Add Income</button>
+<h3>Income Sources</h3>
 <div id="incomeList"></div>
+<button onclick="add('income')">+ Add Income</button>
 </section>
 </div>
+
 <div id="bills" class="hidden">
 <section>
-<h2>Bills & Due Dates</h2>
-<input id="billsName" placeholder="Bill name">
-<input id="billsAmount" type="number" min="0" step="0.01" placeholder="Monthly amount">
-<input id="billsDue" type="number" min="1" max="31" placeholder="Day due (1-31)">
-<button onclick="add('bills')">Add Bill</button>
+<h3>Monthly Bills</h3>
 <div id="billsList"></div>
+<button onclick="add('bills')">+ Add Bill</button>
 </section>
 </div>
+
 <div id="spending" class="hidden">
 <section>
-<h2>Spending Categories</h2>
-<input id="spendingName" placeholder="Groceries, Gas, Shopping...">
-<input id="spendingAmount" type="number" min="0" step="0.01" placeholder="Monthly spending budget">
-<button onclick="add('spending')">Add Category</button>
+<h3>Spending Budgets</h3>
 <div id="spendingList"></div>
+<button onclick="add('spending')">+ Add Category</button>
 </section>
 <section>
 <h3>Record an Expense</h3>
@@ -97,110 +89,322 @@ small{color:#666}
 <div id="expenseList"></div>
 </section>
 </div>
+
 <div id="debt" class="hidden">
 <section>
-<h2>Credit Cards & Debt</h2>
-<input id="debtName" placeholder="Credit card or loan">
-<input id="debtAmount" type="number" min="0" step="0.01" placeholder="Current balance">
-<input id="debtMinimum" type="number" min="0" step="0.01" placeholder="Monthly minimum payment">
-<input id="debtApr" type="number" min="0" step="0.01" placeholder="Interest rate (APR %)">
-<button onclick="add('debt')">Add Debt</button>
+<h3>Credit Cards & Debt</h3>
 <div id="debtList"></div>
+<button onclick="add('debt')">+ Add Debt</button>
 </section>
 </div>
+
 <div id="savings" class="hidden">
 <section>
-<h2>Savings Goals</h2>
-<input id="savingsName" placeholder="Emergency fund, Vacation...">
-<input id="savingsAmount" type="number" min="0" step="0.01" placeholder="Savings target">
-<input id="savingsSaved" type="number" min="0" step="0.01" placeholder="Amount already saved">
-<button onclick="add('savings')">Add Goal</button>
+<h3>Savings Goals</h3>
 <div id="savingsList"></div>
+<button onclick="add('savings')">+ Add Goal</button>
 </section>
 </div>
+
 <section>
-<h3>Backup</h3>
+<h3>Backup Your Budget</h3>
 <button onclick="backup()">Export Backup</button>
-<small><p>Data stays in this browser on this device. No bank connection or phone syncing yet. Do not enter account numbers or passwords.</p></small>
+<input type="file" id="restoreFile" accept=".json,application/json">
+<button onclick="restore()">Restore Backup</button>
+<p><small>Data is saved on this device only. No bank connection or phone syncing yet.</small></p>
 </section>
 </main>
+
 <script>
-const key="blanchard-budget-v2";
-const empty=()=>({income:[],bills:[],spending:[],debt:[],savings:[],expenses:[]});
+const KEY="blanchard-budget-complete-v1";
+
+function startingBudget(){
+return {
+income:[
+{name:"Christopher Paycheck",amount:7649.75,frequency:"monthly",day:"24th"},
+{name:"Child Support",amount:98,frequency:"weekly",day:"Thursday"},
+{name:"Mother-in-law Contribution",amount:85,frequency:"monthly",day:""}
+],
+bills:[
+{name:"Rent",amount:2500,paid:false},
+{name:"Electricity",amount:275.74,paid:false},
+{name:"Tatiana's Car Payment",amount:598,paid:false},
+{name:"Truck Payment",amount:618,paid:false},
+{name:"Car Insurance",amount:350,paid:false},
+{name:"AT&T",amount:448,paid:false},
+{name:"House Natural Gas",amount:160,paid:false},
+{name:"Optimum Internet",amount:60,paid:false},
+{name:"Pest Control",amount:76,paid:false},
+{name:"Water",amount:150,paid:false},
+{name:"Trash",amount:175,paid:false},
+{name:"Subscriptions",amount:267.72,paid:false}
+],
+spending:[
+{name:"Vehicle Gas",amount:400},
+{name:"Food",amount:1200}
+],
+expenses:[],
+debt:[],
+savings:[]
+};
+}
+
 let data;
 try{
-data=JSON.parse(localStorage.getItem(key))||empty();
-}catch{data=empty()}
-for(const k of Object.keys(empty()))
-if(!Array.isArray(data[k]))data[k]=[];
+data=JSON.parse(localStorage.getItem(KEY))||startingBudget();
+}catch{
+data=startingBudget();
+}
 
-const el=id=>document.getElementById(id);
-const money=n=>Number(n||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
-const total=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
+const types=["income","bills","spending","expenses","debt","savings"];
+for(const type of types){
+if(!Array.isArray(data[type]))data[type]=[];
+}
+
+const money=n=>Number(n||0).toLocaleString("en-US",{
+style:"currency",currency:"USD"
+});
+
+const total=a=>a.reduce((sum,x)=>sum+Number(x.amount||0),0);
+
 function save(){
-try{localStorage.setItem(key,JSON.stringify(data))}
-catch{alert("Unable to save. Check browser storage.")}
+try{
+localStorage.setItem(KEY,JSON.stringify(data));
+}catch{
+alert("Unable to save. Check browser storage.");
+}
 render();
 }
+
 function show(id){
-["home","income","bills","spending","debt","savings"].forEach(x=>el(x).classList.toggle("hidden",x!==id));
+["home","income","bills","spending","debt","savings"].forEach(x=>{
+document.getElementById(x).classList.toggle("hidden",x!==id);
+});
 }
-function number(id){
-const raw=el(id).value;
-const n=Number(raw);
-return raw.trim()!==""&&Number.isFinite(n)&&n>=0?n:null;
+
+function askNumber(label,current){
+const raw=prompt(label,String(current??""));
+if(raw===null)return null;
+const value=Number(raw);
+if(raw.trim()===""||!Number.isFinite(value)||value<0){
+alert("Enter a valid nonnegative amount.");
+return null;
 }
-function add(type){
-const name=el(type+"Name").value.trim();
-const amount=number(type+"Amount");
-if(!name||amount===null){alert("Enter a name and valid amount.");return}
-const item={name,amount};
-if(type==="income")item.frequency=el("incomeFrequency").value;
-if(type==="bills"){
-item.due=number("billsDue");
-if(!Number.isInteger(item.due)||item.due<1||item.due>31){
-alert("Enter a due day from 1 to 31.");return
+return value;
 }
-item.paid=false;
+
+function edit(type,index){
+const item=data[type][index];
+const name=prompt("Name",item.name);
+if(name===null)return;
+if(!name.trim()){
+alert("Name cannot be empty.");
+return;
 }
+const amount=askNumber("Amount",item.amount);
+if(amount===null)return;
+
+item.name=name.trim();
+item.amount=amount;
+
+if(type==="income"){
+const frequency=prompt("Frequency: monthly or weekly",item.frequency);
+if(frequency!==null){
+const f=frequency.trim().toLowerCase();
+if(f==="monthly"||f==="weekly")item.frequency=f;
+}
+const day=prompt("Payment day or schedule",item.day||"");
+if(day!==null)item.day=day;
+}
+
 if(type==="debt"){
-item.minimum=number("debtMinimum");
-item.apr=number("debtApr");
-if(item.minimum===null||item.apr===null){alert("Enter minimum and APR.");return}
+const minimum=askNumber("Monthly minimum payment",item.minimum);
+if(minimum!==null)item.minimum=minimum;
+const apr=askNumber("APR percentage",item.apr);
+if(apr!==null)item.apr=apr;
 }
+
 if(type==="savings"){
-item.saved=number("savingsSaved");
-if(item.saved===null){alert("Enter amount saved.");return}
+const saved=askNumber("Amount already saved",item.saved);
+if(saved!==null)item.saved=saved;
 }
+
+save();
+}
+
+function add(type){
+const name=prompt("Enter name");
+if(name===null||!name.trim())return;
+const amount=askNumber("Enter amount",0);
+if(amount===null)return;
+
+const item={name:name.trim(),amount};
+
+if(type==="income"){
+const f=prompt("Frequency: monthly or weekly","monthly");
+if(f===null)return;
+const frequency=f.trim().toLowerCase();
+if(!["monthly","weekly"].includes(frequency)){
+alert("Choose monthly or weekly.");
+return;
+}
+item.frequency=frequency;
+item.day=prompt("Payment day or schedule","")||"";
+}
+
+if(type==="bills")item.paid=false;
+
+if(type==="debt"){
+const minimum=askNumber("Minimum monthly payment",0);
+if(minimum===null)return;
+const apr=askNumber("APR percentage",0);
+if(apr===null)return;
+item.minimum=minimum;
+item.apr=apr;
+}
+
+if(type==="savings"){
+const saved=askNumber("Amount already saved",0);
+if(saved===null)return;
+item.saved=saved;
+}
+
 data[type].push(item);
 save();
-el(type+"Name").value="";
-el(type+"Amount").value="";
 }
+
+function remove(type,index){
+if(confirm("Delete this entry?")){
+data[type].splice(index,1);
+save();
+}
+}
+
+function paid(index){
+data.bills[index].paid=!data.bills[index].paid;
+save();
+}
+
 function addExpense(){
-const name=el("expenseName").value.trim();
-const amount=number("expenseAmount");
-const category=el("expenseCategory").value;
-if(!name||amount===null||!category){
-alert("Enter an expense and choose a category.");return
+const name=document.getElementById("expenseName").value.trim();
+const raw=document.getElementById("expenseAmount").value;
+const amount=Number(raw);
+const category=document.getElementById("expenseCategory").value;
+
+if(!name||!raw||!Number.isFinite(amount)||amount<=0||!category){
+alert("Enter an expense, amount, and category.");
+return;
 }
-data.expenses.push({name,amount,category,date:new Date().toISOString().slice(0,10)});
-el("expenseName").value="";
-el("expenseAmount").value="";
+
+data.expenses.push({
+name,amount,category,
+date:new Date().toLocaleDateString("en-CA")
+});
+
+document.getElementById("expenseName").value="";
+document.getElementById("expenseAmount").value="";
 save();
 }
-function remove(type,i){
-if(confirm("Delete this item?")){data[type].splice(i,1);save()}
-}
-function togglePaid(i){
-data.bills[i].paid=!data.bills[i].paid;
-save();
-}
-function list(type,id,describe){
-const box=el(id);
+
+function makeList(type,elementId,description){
+const box=document.getElementById(elementId);
 box.replaceChildren();
-data[type].forEach((item,i)=>{
+
+data[type].forEach((item,index)=>{
 const row=document.createElement("div");
 row.className="row";
+
 const text=document.createElement("span");
-text.textContent
+text.textContent=description(item);
+row.append(text);
+
+if(type==="bills"){
+const button=document.createElement("button");
+button.textContent=item.paid?"Undo Paid":"Mark Paid";
+button.onclick=()=>paid(index);
+row.append(button);
+}
+
+if(type!=="expenses"){
+const editButton=document.createElement("button");
+editButton.textContent="Edit";
+editButton.onclick=()=>edit(type,index);
+row.append(editButton);
+}
+
+const deleteButton=document.createElement("button");
+deleteButton.textContent="×";
+deleteButton.setAttribute("aria-label","Delete entry");
+deleteButton.onclick=()=>remove(type,index);
+row.append(deleteButton);
+
+box.append(row);
+});
+}
+
+function render(){
+const income=data.income.reduce((sum,x)=>
+sum+x.amount*(x.frequency==="weekly"?52/12:1),0);
+
+const bills=total(data.bills);
+const spending=total(data.spending);
+const debtPayments=data.debt.reduce((sum,x)=>sum+(x.minimum||0),0);
+
+document.getElementById("totalIncome").textContent=money(income);
+document.getElementById("totalBills").textContent=money(bills);
+document.getElementById("totalSpending").textContent=money(spending);
+document.getElementById("remaining").textContent=
+money(income-bills-spending-debtPayments);
+
+makeList("income","incomeList",x=>
+x.name+" • "+money(x.amount)+" • "+x.frequency+" "+(x.day||""));
+
+makeList("bills","billsList",x=>
+x.name+" • "+money(x.amount)+" • "+(x.paid?"Paid":"Unpaid"));
+
+makeList("spending","spendingList",x=>{
+const month=new Date().toLocaleDateString("en-CA").slice(0,7);
+const spent=data.expenses.filter(e=>
+e.category===x.name&&e.date.slice(0,7)===month
+).reduce((sum,e)=>sum+e.amount,0);
+return x.name+" • Budget "+money(x.amount)+
+" • Spent "+money(spent)+" • Left "+money(x.amount-spent);
+});
+
+makeList("debt","debtList",x=>
+x.name+" • Balance "+money(x.amount)+
+" • Minimum "+money(x.minimum)+" • APR "+x.apr+"%");
+
+makeList("savings","savingsList",x=>
+x.name+" • "+money(x.saved)+" saved of "+money(x.amount));
+
+makeList("expenses","expenseList",x=>
+x.name+" • "+money(x.amount)+" • "+x.category);
+
+const upcoming=document.getElementById("upcoming");
+upcoming.replaceChildren();
+data.bills.filter(x=>!x.paid).forEach(x=>{
+const p=document.createElement("p");
+p.textContent=x.name+" • "+money(x.amount);
+upcoming.append(p);
+});
+
+const select=document.getElementById("expenseCategory");
+const previous=select.value;
+select.replaceChildren();
+data.spending.forEach(x=>{
+const option=document.createElement("option");
+option.value=x.name;
+option.textContent=x.name;
+select.append(option);
+});
+if([...select.options].some(x=>x.value===previous)){
+select.value=previous;
+}
+}
+
+function backup(){
+const blob=new Blob([JSON.stringify(data,null,2)],{
+type:"application/json"
+});
+const url=URL.createObjectURL(blob);
